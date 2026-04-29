@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar for WebKit browsers */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(83, 100, 113) rgb(0, 0, 0);
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: rgb(83, 100, 113);
+    border-radius: 4px;
+}
+
+/* Tweet hover effect */
+.tweet-hover:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Hide scrollbar for navigation but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Custom textarea styling */
+textarea.composer-textarea:focus {
+    outline: none;
+}
+
+textarea.composer-textarea::placeholder {
+    color: #71767b;
+}
+
+/* Tab underline animation */
+.tab-active {
+    position: relative;
+}
+
+.tab-active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 4px;
+    background-color: #1d9bf0;
+    border-radius: 2px;
+}
+

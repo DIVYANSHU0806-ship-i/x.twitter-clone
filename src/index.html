@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home / X</title>
+    <meta name="description" content="A clean, responsive X-style social feed layout built with Tailwind CSS.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="./output.css">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at top left, rgba(29, 155, 240, 0.13), transparent 28%),
+                radial-gradient(circle at 80% 15%, rgba(29, 155, 240, 0.1), transparent 22%),
+                #000;
+            text-rendering: optimizeLegibility;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate3d(0, -14px, 0) scale(1.03);
+            }
+        }
+
+        @keyframes shimmerSweep {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes fadeRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgb(83, 100, 113) rgb(0, 0, 0);
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: rgb(83, 100, 113);
+            border-radius: 9999px;
+        }
+
+        .nav-item-text {
+            display: none;
+        }
+
+        @media (min-width: 1265px) {
+            .nav-item-text {
+                display: inline;
+            }
+        }
+
+        .story-ring {
+            background: linear-gradient(135deg, #1d9bf0, #7cc6ff);
+            padding: 2px;
+        }
+
+        .glass-panel {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .hover-lift {
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .shimmer-border {
+            position: relative;
+            isolation: isolate;
+        }
+
+        .shimmer-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(90deg, transparent, rgba(29, 155, 240, 0.55), transparent);
+            background-size: 200% 100%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: shimmerSweep 5s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .fade-rise {
+            animation: fadeRise 420ms ease both;
+        }
+
+        .float-slow {
+            animation: floatSlow 9s ease-in-out infinite;
+        }
+
+        .stagger-1 {
+            animation-delay: 60ms;
+        }
+
+        .stagger-2 {
+            animation-delay: 120ms;
+        }
+
+        .stagger-3 {
+            animation-delay: 180ms;
+        }
+
+        .stagger-4 {
+            animation-delay: 240ms;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen font-sans text-[#e7e9ea] antialiased overflow-x-hidden">
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-[#1d9bf0]/10 blur-3xl float-slow"></div>
+        <div class="absolute top-40 right-0 h-96 w-96 rounded-full bg-white/5 blur-3xl float-slow" style="animation-delay:-2.5s"></div>
+        <div class="absolute left-0 top-1/3 h-64 w-64 rounded-full bg-[#f91880]/5 blur-3xl float-slow" style="animation-delay:-4s"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:72px_72px] opacity-20"></div>
+    </div>
+
+    <div id="toast-root" class="pointer-events-none fixed right-4 top-4 z-[60] flex w-[min(100%-2rem,22rem)] flex-col gap-2"></div>
+
+    <nav class="fixed bottom-0 left-0 right-0 z-50 border-t border-[#2f3336] bg-black/85 backdrop-blur-xl sm:hidden">
+        <div class="mx-auto flex max-w-[600px] items-center justify-around px-3 py-3">
+            <a href="#" data-nav-item="home" class="rounded-full p-2 text-white"><span class="material-symbols-outlined text-2xl">home</span></a>
+            <a href="#" data-nav-item="search" class="rounded-full p-2 text-[#71767b]"><span class="material-symbols-outlined text-2xl">search</span></a>
+            <a href="#" data-nav-item="notifications" class="rounded-full p-2 text-[#71767b]"><span class="material-symbols-outlined text-2xl">notifications</span></a>
+            <a href="#" data-nav-item="mail" class="rounded-full p-2 text-[#71767b]"><span class="material-symbols-outlined text-2xl">mail</span></a>
+        </div>
+    </nav>
+
+    <div class="mx-auto flex min-h-screen max-w-[1265px]">
+        <aside class="glass-panel sticky top-0 hidden h-screen w-[88px] flex-col border-r border-[#2f3336] px-2 py-2 sm:flex xl:w-[275px] xl:px-3">
+            <a href="#" data-action="home-logo" class="mb-2 flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-[#181818] xl:justify-start shimmer-border">
+                <svg viewBox="0 0 24 24" class="h-7 w-7 text-white" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+            </a>
+
+            <nav class="mt-1 flex flex-1 flex-col gap-1 px-1 xl:px-0">
+                <a href="#" data-nav-item="home" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium transition hover:bg-[#181818]">
+                    <span class="material-symbols-outlined text-3xl">home</span><span class="text-xl nav-item-text">Home</span>
+                </a>
+                <a href="#" data-nav-item="search" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">search</span><span class="text-xl nav-item-text">Explore</span>
+                </a>
+                <a href="#" data-nav-item="notifications" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">notifications</span><span class="text-xl nav-item-text">Notifications</span>
+                </a>
+                <a href="#" data-nav-item="mail" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">mail</span><span class="text-xl nav-item-text">Messages</span>
+                </a>
+                <a href="#" data-nav-item="bookmark" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">bookmark</span><span class="text-xl nav-item-text">Bookmarks</span>
+                </a>
+                <a href="#" data-nav-item="list_alt" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">list_alt</span><span class="text-xl nav-item-text">Lists</span>
+                </a>
+                <a href="#" data-nav-item="person" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">person</span><span class="text-xl nav-item-text">Profile</span>
+                </a>
+                <a href="#" data-nav-item="more_horiz" class="flex items-center gap-4 rounded-full px-3 py-3 font-medium text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                    <span class="material-symbols-outlined text-3xl">more_horiz</span><span class="text-xl nav-item-text">More</span>
+                </a>
+            </nav>
+
+            <button data-action="compose-post" class="mb-4 hidden rounded-full bg-[#1d9bf0] px-6 py-3 text-lg font-bold text-white transition hover:bg-[#1a8cd8] xl:block">Post</button>
+            <button data-action="compose-post" class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#1d9bf0] text-white transition hover:bg-[#1a8cd8] xl:hidden">
+                <span class="material-symbols-outlined text-2xl">edit</span>
+            </button>
+
+            <div data-action="profile-menu" class="mt-auto hidden cursor-pointer items-center gap-3 rounded-full p-3 transition hover:bg-[#181818] xl:flex">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user1" alt="Profile avatar" class="h-10 w-10 rounded-full object-cover">
+                <div class="min-w-0 flex-1">
+                    <div class="truncate text-sm font-bold">Alex User</div>
+                    <div class="truncate text-sm text-[#71767b]">@alexuser</div>
+                </div>
+                <span class="material-symbols-outlined text-lg text-[#71767b]">more_horiz</span>
+            </div>
+        </aside>
+
+        <main class="min-h-screen w-full max-w-[600px] border-x border-[#2f3336] bg-black/60 pb-20 sm:pb-0">
+            <header class="sticky top-0 z-20 border-b border-[#2f3336] bg-black/70 backdrop-blur-xl">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div>
+                        <h1 class="text-xl font-bold">Home</h1>
+                        <p class="text-sm text-[#71767b]">Your timeline, cleaned up</p>
+                    </div>
+                    <button data-action="settings" class="rounded-full p-2 text-[#71767b] transition hover:bg-[#181818] hover:text-white">
+                        <span class="material-symbols-outlined text-[22px]">settings</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 text-center text-sm font-semibold">
+                    <button data-tab="for-you" class="relative py-4 text-white transition hover:bg-[#181818]">
+                        For you
+                        <span class="absolute inset-x-0 bottom-0 mx-auto h-1 w-14 rounded-full bg-[#1d9bf0] shadow-[0_0_20px_rgba(29,155,240,0.75)]"></span>
+                    </button>
+                    <button data-tab="following" class="py-4 text-[#71767b] transition hover:bg-[#181818] hover:text-white">Following</button>
+                </div>
+            </header>
+
+            <section class="border-b border-[#2f3336] bg-[linear-gradient(180deg,rgba(29,155,240,0.08),transparent)] px-4 py-4 fade-rise">
+                <div class="flex gap-3">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user1" alt="Your avatar" class="h-11 w-11 rounded-full object-cover">
+                    <div class="min-w-0 flex-1">
+                        <textarea placeholder="What is happening?!" class="min-h-[88px] w-full resize-none bg-transparent py-2 text-[20px] leading-7 text-white placeholder:text-[#71767b] outline-none"></textarea>
+                        <div class="mt-4 flex items-center justify-between gap-3 border-t border-[#2f3336] pt-3">
+                            <div class="flex flex-wrap items-center gap-1 text-[#1d9bf0]">
+                                <button data-tool="image" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">image</span></button>
+                                <button data-tool="gif_box" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">gif_box</span></button>
+                                <button data-tool="poll" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">poll</span></button>
+                                <button data-tool="sentiment_satisfied" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">sentiment_satisfied</span></button>
+                                <button data-tool="schedule" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">schedule</span></button>
+                                <button data-tool="location_on" class="rounded-full p-2 transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-xl">location_on</span></button>
+                            </div>
+                            <button data-action="post" class="rounded-full bg-[#1d9bf0] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1a8cd8]">Post</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <article data-post-id="elon" class="hover-lift border-b border-[#2f3336] px-4 py-4 transition hover:bg-[#ffffff]/[0.03] fade-rise stagger-1">
+                    <div class="flex gap-3">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=elon" alt="Elon Musk avatar" class="h-11 w-11 rounded-full object-cover">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1 text-sm">
+                                        <span class="truncate font-bold text-white">Elon Musk</span>
+                                        <button data-action="verified" class="rounded-full text-[#1d9bf0] transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-[18px] align-middle">verified</span></button>
+                                        <span class="truncate text-[#71767b]">@elonmusk</span>
+                                        <span class="text-[#71767b]">·</span>
+                                        <span class="text-[#71767b]">2h</span>
+                                    </div>
+                                </div>
+                                <button data-action="tweet-menu" class="rounded-full p-2 text-[#71767b] transition hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0]"><span class="material-symbols-outlined text-base">more_horiz</span></button>
+                            </div>
+                            <p class="mt-2 text-[15px] leading-6 text-[#e7e9ea]">Simple products win when the interface is clear, fast, and useful. Design should feel inevitable, not decorative.</p>
+                            <div class="mt-3 overflow-hidden rounded-2xl border border-[#2f3336] bg-[#0f1419]">
+                                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&h=520&fit=crop" alt="Product workspace" class="w-full object-cover">
+                            </div>
+                            <div class="mt-3 flex max-w-md justify-between text-[#71767b]">
+                                <button data-action="reply" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">chat_bubble</span><span class="text-sm">1.2K</span></button>
+                                <button data-action="repost" class="group flex items-center gap-2 transition hover:text-[#00ba7c]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#00ba7c]/10">repeat</span><span class="text-sm">5.4K</span></button>
+                                <button data-action="like" class="group flex items-center gap-2 transition hover:text-[#f91880]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#f91880]/10">favorite</span><span class="text-sm">12K</span></button>
+                                <button data-action="view" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">bar_chart</span><span class="text-sm">1.5M</span></button>
+                                <button data-action="share" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">share</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article data-post-id="tech" class="hover-lift border-b border-[#2f3336] px-4 py-4 transition hover:bg-[#ffffff]/[0.03] fade-rise stagger-2">
+                    <div class="flex gap-3">
+                        <div class="story-ring h-11 w-11 rounded-full">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=tech" alt="Tech News Daily avatar" class="h-full w-full rounded-full object-cover">
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1 text-sm">
+                                        <span class="truncate font-bold text-white">Tech News Daily</span>
+                                        <button data-action="verified" class="rounded-full text-[#1d9bf0] transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-[18px] align-middle">verified</span></button>
+                                        <span class="truncate text-[#71767b]">@TechNewsDaily</span>
+                                        <span class="text-[#71767b]">·</span>
+                                        <span class="text-[#71767b]">4h</span>
+                                    </div>
+                                </div>
+                                <button data-action="tweet-menu" class="rounded-full p-2 text-[#71767b] transition hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0]"><span class="material-symbols-outlined text-base">more_horiz</span></button>
+                            </div>
+                            <p class="mt-2 text-[15px] leading-6 text-[#e7e9ea]">Breaking: a new AI system is making healthcare workflows faster, more accurate, and easier to review. The product side matters as much as the model.</p>
+                            <div class="mt-3 overflow-hidden rounded-2xl border border-[#2f3336]">
+                                <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&h=520&fit=crop" alt="Medical technology" class="w-full object-cover">
+                            </div>
+                            <div class="mt-3 flex max-w-md justify-between text-[#71767b]">
+                                <button data-action="reply" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">chat_bubble</span><span class="text-sm">345</span></button>
+                                <button data-action="repost" class="group flex items-center gap-2 transition hover:text-[#00ba7c]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#00ba7c]/10">repeat</span><span class="text-sm">2.1K</span></button>
+                                <button data-action="like" class="group flex items-center gap-2 transition hover:text-[#f91880]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#f91880]/10">favorite</span><span class="text-sm">8.9K</span></button>
+                                <button data-action="view" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">bar_chart</span><span class="text-sm">890K</span></button>
+                                <button data-action="share" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">share</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article data-post-id="design" class="hover-lift border-b border-[#2f3336] px-4 py-4 transition hover:bg-[#ffffff]/[0.03] fade-rise stagger-3">
+                    <div class="flex gap-3">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=design" alt="Design Studio avatar" class="h-11 w-11 rounded-full object-cover">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1 text-sm">
+                                        <span class="truncate font-bold text-white">Design Studio</span>
+                                        <button data-action="verified" class="rounded-full text-[#1d9bf0] transition hover:bg-[#1d9bf0]/10"><span class="material-symbols-outlined text-[18px] align-middle">verified</span></button>
+                                        <span class="truncate text-[#71767b]">@DesignStudio</span>
+                                        <span class="text-[#71767b]">·</span>
+                                        <span class="text-[#71767b]">10h</span>
+                                    </div>
+                                </div>
+                                <button data-action="tweet-menu" class="rounded-full p-2 text-[#71767b] transition hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0]"><span class="material-symbols-outlined text-base">more_horiz</span></button>
+                            </div>
+                            <p class="mt-2 text-[15px] leading-6 text-[#e7e9ea]">A cleaner feed starts with whitespace, stronger hierarchy, and fewer competing accents. Every element should earn its place.</p>
+                            <div class="mt-3 flex max-w-md justify-between text-[#71767b]">
+                                <button data-action="reply" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">chat_bubble</span><span class="text-sm">567</span></button>
+                                <button data-action="repost" class="group flex items-center gap-2 transition hover:text-[#00ba7c]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#00ba7c]/10">repeat</span><span class="text-sm">4.2K</span></button>
+                                <button data-action="like" class="group flex items-center gap-2 transition hover:text-[#f91880]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#f91880]/10">favorite</span><span class="text-sm">19K</span></button>
+                                <button data-action="view" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">bar_chart</span><span class="text-sm">3.4M</span></button>
+                                <button data-action="share" class="group flex items-center gap-2 transition hover:text-[#1d9bf0]"><span class="material-symbols-outlined rounded-full p-2 text-lg group-hover:bg-[#1d9bf0]/10">share</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <aside class="glass-panel sticky top-0 hidden h-screen w-[350px] shrink-0 overflow-y-auto border-l border-[#2f3336] px-4 py-3 lg:block">
+            <div class="sticky top-3 space-y-4">
+                <label data-action="search-focus" class="flex items-center gap-3 rounded-full border border-[#2f3336] bg-[#202327] px-4 py-3 text-[#71767b] transition focus-within:border-[#1d9bf0] focus-within:shadow-[0_0_0_4px_rgba(29,155,240,0.12)]">
+                    <span class="material-symbols-outlined text-[20px]">search</span>
+                    <input type="text" placeholder="Search" class="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#71767b]">
+                </label>
+
+                <section class="rounded-3xl border border-[#2f3336] bg-[#16181c] p-4 shimmer-border">
+                    <h2 class="text-xl font-bold text-white">Subscribe to Premium</h2>
+                    <p class="mt-2 text-sm leading-6 text-[#e7e9ea]">Unlock a faster, cleaner experience with verified tools, edit access, and a stronger signal.</p>
+                    <button class="mt-4 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-black transition hover:bg-[#d7d7d7]">Subscribe</button>
+                </section>
+
+                <section class="overflow-hidden rounded-3xl border border-[#2f3336] bg-[#16181c] shimmer-border">
+                    <div class="border-b border-[#2f3336] px-4 py-4">
+                        <h2 class="text-xl font-bold text-white">Trends for you</h2>
+                    </div>
+                    <div class="space-y-0">
+                        <button data-action="trend-open" data-trend="AI product design" class="w-full border-b border-[#2f3336] px-4 py-4 text-left transition hover:bg-[#1d1f23]">
+                            <div class="text-xs text-[#71767b]">Trending in Technology</div>
+                            <div class="mt-1 font-bold text-white">AI product design</div>
+                            <div class="mt-1 text-sm text-[#71767b]">18.2K posts</div>
+                        </button>
+                        <button data-action="trend-open" data-trend="Build in public" class="w-full border-b border-[#2f3336] px-4 py-4 text-left transition hover:bg-[#1d1f23]">
+                            <div class="text-xs text-[#71767b]">Trending in Business</div>
+                            <div class="mt-1 font-bold text-white">Build in public</div>
+                            <div class="mt-1 text-sm text-[#71767b]">9,834 posts</div>
+                        </button>
+                        <button data-action="trend-open" data-trend="Dark mode UI" class="w-full px-4 py-4 text-left transition hover:bg-[#1d1f23]">
+                            <div class="text-xs text-[#71767b]">Trending in Design</div>
+                            <div class="mt-1 font-bold text-white">Dark mode UI</div>
+                            <div class="mt-1 text-sm text-[#71767b]">4,120 posts</div>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="overflow-hidden rounded-3xl border border-[#2f3336] bg-[#16181c] shimmer-border">
+                    <div class="border-b border-[#2f3336] px-4 py-4">
+                        <h2 class="text-xl font-bold text-white">Who to follow</h2>
+                    </div>
+                    <div class="space-y-0">
+                        <div class="flex items-center justify-between gap-3 border-b border-[#2f3336] px-4 py-4">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=product" alt="Product Thinker" class="h-11 w-11 rounded-full object-cover">
+                                <div class="min-w-0">
+                                    <div class="truncate font-bold text-white">Product Thinker</div>
+                                    <div class="truncate text-sm text-[#71767b]">@productthinker</div>
+                                </div>
+                            </div>
+                            <button data-follow-id="productthinker" class="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-[#d7d7d7]">Follow</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-[#2f3336] px-4 py-4">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=builder" alt="UI Builder" class="h-11 w-11 rounded-full object-cover">
+                                <div class="min-w-0">
+                                    <div class="truncate font-bold text-white">UI Builder</div>
+                                    <div class="truncate text-sm text-[#71767b]">@uibuilder</div>
+                                </div>
+                            </div>
+                            <button data-follow-id="uibuilder" class="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-[#d7d7d7]">Follow</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 px-4 py-4">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=writer" alt="News Writer" class="h-11 w-11 rounded-full object-cover">
+                                <div class="min-w-0">
+                                    <div class="truncate font-bold text-white">News Writer</div>
+                                    <div class="truncate text-sm text-[#71767b]">@newswriter</div>
+                                </div>
+                            </div>
+                            <button data-follow-id="newswriter" class="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-[#d7d7d7]">Follow</button>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="px-1 pb-6 text-xs leading-6 text-[#71767b]">
+                    <div class="flex flex-wrap gap-x-3 gap-y-1">
+                        <a href="#" class="hover:underline">Terms of Service</a>
+                        <a href="#" class="hover:underline">Privacy Policy</a>
+                        <a href="#" class="hover:underline">Cookie Policy</a>
+                        <a href="#" class="hover:underline">Accessibility</a>
+                        <a href="#" class="hover:underline">Ads info</a>
+                    </div>
+                    <p class="mt-2">© 2026 X-style clone</p>
+                </footer>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const toastRoot = document.getElementById('toast-root');
+        const storagePrefix = 'x-clone:';
+        const navItems = Array.from(document.querySelectorAll('[data-nav-item]'));
+        const tabButtons = Array.from(document.querySelectorAll('[data-tab]'));
+        const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
+        const actionButtons = Array.from(document.querySelectorAll('[data-action]'));
+        const followButtons = Array.from(document.querySelectorAll('[data-follow-id]'));
+        const composeTextarea = document.querySelector('textarea[placeholder="What is happening?!"]');
+        const searchInput = document.querySelector('input[placeholder="Search"]');
+        const subscribeButton = document.querySelector('[data-action="subscribe"]');
+
+        function readState(key) {
+            return window.localStorage.getItem(storagePrefix + key);
+        }
+
+        function writeState(key, value) {
+            window.localStorage.setItem(storagePrefix + key, value);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto fade-rise rounded-2xl border border-[#2f3336] bg-black/90 px-4 py-3 text-sm text-white shadow-2xl shadow-black/40';
+            toast.textContent = message;
+            toastRoot.appendChild(toast);
+            window.setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+            }, 1400);
+            window.setTimeout(() => {
+                toast.remove();
+            }, 1900);
+        }
+
+        function animateClick(el) {
+            el.classList.add('scale-[0.96]');
+            window.setTimeout(() => el.classList.remove('scale-[0.96]'), 140);
+        }
+
+        function setActiveNav(target) {
+            navItems.forEach((item) => {
+                item.classList.remove('text-white');
+                item.classList.add('text-[#71767b]');
+            });
+            target.classList.add('text-white');
+            target.classList.remove('text-[#71767b]');
+            writeState('active-nav', target.dataset.navItem);
+        }
+
+        function setActiveTab(target) {
+            tabButtons.forEach((button) => {
+                button.classList.remove('text-white');
+                button.classList.add('text-[#71767b]');
+                const underline = button.querySelector('span.absolute');
+                if (underline) {
+                    underline.classList.add('opacity-0');
+                }
+            });
+
+            target.classList.add('text-white');
+            target.classList.remove('text-[#71767b]');
+            const underline = target.querySelector('span.absolute');
+            if (underline) {
+                underline.classList.remove('opacity-0');
+            }
+            writeState('active-tab', target.dataset.tab);
+        }
+
+        function getPostKey(postId, action) {
+            return `post:${postId}:${action}`;
+        }
+
+        function setPostActionState(button, active) {
+            const action = button.dataset.action;
+            const postId = button.closest('[data-post-id]')?.dataset.postId;
+
+            if (!postId) {
+                return;
+            }
+
+            if (action === 'like') {
+                button.dataset.liked = String(active);
+                button.classList.toggle('text-[#f91880]', active);
+            }
+
+            if (action === 'repost') {
+                button.dataset.reposted = String(active);
+                button.classList.toggle('text-[#00ba7c]', active);
+            }
+
+            writeState(getPostKey(postId, action), active ? '1' : '0');
+        }
+
+        function setFollowState(button, active) {
+            button.dataset.following = String(active);
+            button.textContent = active ? 'Following' : 'Follow';
+            button.classList.toggle('bg-white', !active);
+            button.classList.toggle('text-black', !active);
+            button.classList.toggle('bg-[#202327]', active);
+            button.classList.toggle('text-white', active);
+            button.classList.toggle('border', active);
+            button.classList.toggle('border-[#2f3336]', active);
+            writeState(`follow:${button.dataset.followId}`, active ? '1' : '0');
+        }
+
+        function setSubscribeState(active) {
+            if (!subscribeButton) {
+                return;
+            }
+
+            subscribeButton.dataset.subscribed = String(active);
+            subscribeButton.textContent = active ? 'Subscribed' : 'Subscribe';
+            subscribeButton.classList.toggle('bg-white', !active);
+            subscribeButton.classList.toggle('text-black', !active);
+            subscribeButton.classList.toggle('bg-[#1d9bf0]', active);
+            subscribeButton.classList.toggle('text-white', active);
+            writeState('subscribed', active ? '1' : '0');
+        }
+
+        const savedNav = readState('active-nav');
+        const savedTab = readState('active-tab');
+
+        if (savedNav) {
+            const activeNav = navItems.find((item) => item.dataset.navItem === savedNav);
+            if (activeNav) {
+                setActiveNav(activeNav);
+            }
+        }
+
+        if (savedTab) {
+            const activeTab = tabButtons.find((button) => button.dataset.tab === savedTab);
+            if (activeTab) {
+                setActiveTab(activeTab);
+            }
+        }
+
+        tabButtons.forEach((button) => {
+            if (button.dataset.tab === 'for-you' && !savedTab) {
+                setActiveTab(button);
+            }
+        });
+
+        navItems.forEach((item) => {
+            if (!savedNav && item.textContent.trim().toLowerCase().includes('home')) {
+                setActiveNav(item);
+            }
+        });
+
+        actionButtons.forEach((button) => {
+            const postId = button.closest('[data-post-id]')?.dataset.postId;
+            if (!postId) {
+                return;
+            }
+
+            if (button.dataset.action === 'like') {
+                const saved = readState(getPostKey(postId, 'like')) === '1';
+                if (saved) {
+                    setPostActionState(button, true);
+                }
+            }
+
+            if (button.dataset.action === 'repost') {
+                const saved = readState(getPostKey(postId, 'repost')) === '1';
+                if (saved) {
+                    setPostActionState(button, true);
+                }
+            }
+        });
+
+        followButtons.forEach((button) => {
+            const saved = readState(`follow:${button.dataset.followId}`) === '1';
+            if (saved) {
+                setFollowState(button, true);
+            }
+        });
+
+        if (subscribeButton && readState('subscribed') === '1') {
+            setSubscribeState(true);
+        }
+
+        document.addEventListener('click', (event) => {
+            const anyAction = event.target.closest('[data-action]');
+            if (anyAction && !event.target.closest('[data-follow-id]')) {
+                const action = anyAction.dataset.action;
+
+                if (action === 'home-logo') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    setActiveNav(navItems[0]);
+                    showToast('Home');
+                    return;
+                }
+
+                if (action === 'settings') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    showToast('Settings opened');
+                    return;
+                }
+
+                if (action === 'compose-post') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    if (composeTextarea) {
+                        composeTextarea.focus();
+                        composeTextarea.value = '';
+                    }
+                    showToast('Composer ready');
+                    return;
+                }
+
+                if (action === 'profile-menu') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    showToast('Profile menu opened');
+                    return;
+                }
+
+                if (action === 'tweet-menu') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    showToast('More post actions');
+                    return;
+                }
+
+                if (action === 'verified') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    showToast('Verified profile');
+                    return;
+                }
+
+                if (action === 'subscribe') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    const subscribed = readState('subscribed') === '1';
+                    setSubscribeState(!subscribed);
+                    showToast(!subscribed ? 'Subscribed' : 'Subscription removed');
+                    return;
+                }
+
+                if (action === 'trend-open') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    showToast(`Trend opened: ${anyAction.dataset.trend}`);
+                    return;
+                }
+
+                if (action === 'search-focus') {
+                    event.preventDefault();
+                    animateClick(anyAction);
+                    if (searchInput) {
+                        searchInput.focus();
+                    }
+                    showToast('Search focused');
+                    return;
+                }
+            }
+
+            const navItem = event.target.closest('[data-nav-item]');
+            if (navItem) {
+                event.preventDefault();
+                animateClick(navItem);
+                setActiveNav(navItem);
+                showToast(`${navItem.textContent.trim() || 'Navigation'} selected`);
+                return;
+            }
+
+            const tabButton = event.target.closest('[data-tab]');
+            if (tabButton) {
+                event.preventDefault();
+                animateClick(tabButton);
+                setActiveTab(tabButton);
+                showToast(`${tabButton.dataset.tab === 'for-you' ? 'For you' : 'Following'} timeline active`);
+                return;
+            }
+
+            const toolButton = event.target.closest('[data-tool]');
+            if (toolButton) {
+                animateClick(toolButton);
+                toolButton.classList.toggle('bg-[#1d9bf0]/10');
+                toolButton.classList.toggle('text-white');
+                showToast(`${toolButton.dataset.tool.replaceAll('_', ' ')} clicked`);
+                return;
+            }
+
+            const actionButton = event.target.closest('[data-action]');
+            if (!actionButton) {
+                return;
+            }
+
+            animateClick(actionButton);
+            const action = actionButton.dataset.action;
+            const postId = actionButton.closest('[data-post-id]')?.dataset.postId;
+
+            if (action === 'settings' || action === 'compose-post' || action === 'profile-menu' || action === 'tweet-menu' || action === 'verified' || action === 'subscribe' || action === 'trend-open' || action === 'search-focus' || action === 'home-logo') {
+                return;
+            }
+
+            if (!postId) {
+                return;
+            }
+
+            if (action === 'like') {
+                const liked = readState(getPostKey(postId, 'like')) === '1';
+                setPostActionState(actionButton, !liked);
+                showToast(liked ? 'Like removed' : 'Liked');
+                return;
+            }
+
+            if (action === 'repost') {
+                const reposted = readState(getPostKey(postId, 'repost')) === '1';
+                setPostActionState(actionButton, !reposted);
+                showToast(reposted ? 'Repost removed' : 'Reposted');
+                return;
+            }
+
+            if (action === 'reply') {
+                showToast('Reply composer coming soon');
+                return;
+            }
+
+            if (action === 'view') {
+                showToast('Analytics view opened');
+                return;
+            }
+
+            if (action === 'share') {
+                if (navigator.clipboard && window.location.href) {
+                    navigator.clipboard.writeText(window.location.href).catch(() => {});
+                }
+                showToast('Page link copied');
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            const followButton = event.target.closest('[data-follow-id]');
+            if (!followButton) {
+                return;
+            }
+
+            event.preventDefault();
+            animateClick(followButton);
+            const following = readState(`follow:${followButton.dataset.followId}`) === '1';
+            setFollowState(followButton, !following);
+            showToast(!following ? 'Following' : 'Unfollowed');
+        });
+    </script>
+</body>
+
+</html>
